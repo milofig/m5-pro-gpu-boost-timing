@@ -8,6 +8,8 @@ December 4, 2026 · Apple M5 Pro (Mac17,9, 18 CPU cores and 20 GPU cores) · mac
 
 With WebKit’s 60 fps preference disabled, **Project Gutenberg, NASA’s Webb gallery, and Apple’s Studio Display XDR page** sustained about **120 callbacks per second** during scripted scrolling. The first 12 callback gaps were **7–10 ms** in all nine runs across those three pages.
 
+**Five more sites** ran at 118.10–120.02 callbacks per second in the same virtual 5K/120 Hz setup. The follow-up covered W3C’s WCAG 2.2, web.dev, Ars Technica, Smashing Magazine, and CSS-Tricks. [See the five-site results table](#five-additional-websites)
+
 ![All first Metal dispatches completed before the 8.33 ms refresh interval](virtual-5k-deadline.png)
 
 ## Charts for the demo
