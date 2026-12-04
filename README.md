@@ -2,6 +2,8 @@
 
 An exploratory, single-machine measurement of Metal dispatch latency and GPU performance-state residency, December 4, 2026.
 
+[Follow-up with a fixed 5K/120 Hz virtual display and three website scroll tests](virtual-5k-study.md).
+
 ## Abstract
 
 The first dispatch completed within one 120 Hz refresh interval in 96/96 qualifying GPU-idle trials. The isolated dispatch completed in 1.44 ms median. In sustained streams, median first observation of P13 was 16.50–16.99 ms, well after the first dispatch had usually finished.
