@@ -52,6 +52,22 @@ With the display-rate preference enabled, [Project Gutenberg’s *Pride and Prej
 
 The separate Wikipedia diagnostic interleaved three runs per condition. Median callback rates were **120.0 Hz idle**, **85.2 Hz while scrolling with only one midpoint position read** and **85.8 Hz with a position read on every callback**. The slowdown was associated with scrolling on this page and persisted when frequent readback was removed. These measurements do not identify the work responsible for the extra time.
 
+### Five additional websites
+
+The same M5 Pro and fixed 120 Hz BetterDisplay virtual screen ran three 4.8-second scripted scrolls per site at 5120 × 2880. The harness disabled WebKit’s **Prefer Page Rendering Updates near 60fps** setting. Rates, p95 gaps and shares of gaps over 12.5 ms are medians across the three trials. The last column is the largest individual gap observed across all three trials.
+
+| Site | Callbacks/s | p95 callback gap | Gaps over 12.5 ms | Longest gap |
+| --- | ---: | ---: | ---: | ---: |
+| W3C WCAG 2.2 | 120.02 | 9 ms | 0.00% | 10 ms |
+| web.dev Optimize long tasks | 118.10 | 9 ms | 1.41% | 25 ms |
+| Ars Technica Tech section | 119.18 | 10 ms | 0.35% | 65 ms |
+| Smashing Magazine articles | 119.99 | 9 ms | 0.00% | 14 ms |
+| CSS-Tricks Flexbox Guide | 120.00 | 10 ms | 0.00% | 17 ms |
+
+All five sites reached 118.10–120.02 callbacks per second, with median p95 gaps of 9–10 ms. Ars Technica still recorded a single gap as long as 65 ms, about eight refresh intervals. These timings describe JavaScript callback delivery. Confirming that a frame was repeated on a physical Studio Display XDR would require presentation measurements on that setup.
+
+The harness encountered a JavaScript exception on the Three.js showcase, so the completed set uses the CSS-Tricks Flexbox Guide. The bundle includes the attempted run, all 15 valid trials, source code and reproduction commands. [Code and raw traces](virtual-5k-five-sites.zip) · [Per-trial measurements and page URLs](virtual-5k-five-sites-summary.json)
+
 ## Why did Wikipedia scroll more slowly?
 
 I repeated the Apple Inc. article test at the same fixed 5K/120 Hz mode and changed one part of the page at a time in the test view. The three-second runs reused a loaded page and rotated the order of the conditions. These numbers are medians of three runs per condition.
@@ -95,7 +111,7 @@ Rates are animation callbacks per second. A near-120 average can still include u
 
 ## Interpretation
 
-The synthetic dispatch results show that the M5 Pro can complete the tested work within the 120 Hz interval while a virtual 5K display is active. With the display-rate setting enabled, the text-only book, image gallery and product page reached 120 Hz JavaScript callbacks. Wikipedia and MDN had lower rates under the same display configuration. Locating the bottleneck would require tracing the browser and display pipeline on an affected physical setup. The virtual screen bypasses the physical display connection and scanout. Scripted scroll also differs from trackpad gestures and compositor-driven scrolling.
+The synthetic dispatch results show that the M5 Pro can complete the tested work within the 120 Hz interval while a virtual 5K display is active. With the display-rate setting enabled, the text-only book, image gallery and product page reached 120 Hz JavaScript callbacks. Five more sites reached 118–120 callbacks per second, with occasional longer gaps. Wikipedia and MDN had lower rates under the same display configuration. Locating the bottleneck would require tracing the browser and display pipeline on an affected physical setup. The virtual screen bypasses the physical display connection and scanout. Scripted scroll also differs from trackpad gestures and compositor-driven scrolling.
 
 ## Reproduce
 
