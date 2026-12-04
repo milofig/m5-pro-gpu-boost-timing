@@ -1,79 +1,89 @@
-# How quickly does the M5 Pro GPU start work from idle?
+# Can the M5 Pro keep up with 5K at 120 Hz?
 
-An exploratory, single-machine measurement of Metal dispatch latency and GPU performance-state residency, December 4, 2026.
+December 4, 2026 · Apple M5 Pro (Mac17,9, 18 CPU cores and 20 GPU cores) · macOS 27.2.1 (26B131)
 
-[Follow-up with a fixed 5K/120 Hz virtual display and three website scroll tests](virtual-5k-study.md).
+## Results in brief
 
-## Abstract
+**All 96 first Metal dispatches finished within one 8.33 ms refresh interval** with a fixed 5K/120 Hz virtual display active. The isolated dispatch finished in **1.34 ms median**, and the slowest first dispatch took **5.37 ms**. In the primary sustained stream, the counter first reported P13 at **16.95 ms median**.
 
-The first dispatch completed within one 120 Hz refresh interval in 96/96 qualifying GPU-idle trials. The isolated dispatch completed in 1.44 ms median. In sustained streams, median first observation of P13 was 16.50–16.99 ms, well after the first dispatch had usually finished.
+With WebKit’s 60 fps preference disabled, **Project Gutenberg, NASA’s Webb gallery, and Apple’s Studio Display XDR page** sustained about **120 callbacks per second** during scripted scrolling. The first 12 callback gaps were **7–10 ms** in all nine runs across those three pages.
 
-## Question
+![All first Metal dispatches completed before the 8.33 ms refresh interval](virtual-5k-deadline.png)
 
-At 120 Hz, a refresh interval is 8.33 ms. Can a short GPU job submitted from idle complete in that time, and what performance states does the GPU report along the way? The first completion is the primary endpoint. P13 is the highest state observed in this experiment and serves as a reference for sustained boost. A desktop compositor may be able to finish its work at a much lower state.
+## Charts for the demo
 
-## Setup
+- [Website callback rates versus 120 Hz](virtual-5k-sites.png)
+- [Callback spacing at the start of a scroll](virtual-5k-scroll-start.png)
 
-- Mac17,9 with Apple M5 Pro, 18 CPU cores and 20 GPU cores. macOS 27.2.1 (26B131), Apple clang 21.0.0.
-- AC power, `pmset` mode 2, built-in display reported at 120 Hz. GPU power ceiling read back at the stock 95.005 W before and after the runs. The harness makes no power or display changes.
-- A precompiled Metal kernel performs arithmetic and writes a result buffer. Each trial waits at least one second after the previous trial, with a deterministic delay that varies by up to 198 ms. The sampler then waits for about four milliseconds of OFF-only counter activity, with a 300 ms limit. The analysis includes trials with at least 95% OFF residency in the complete read intervals in the four milliseconds before commit. Trial totals include rejected traces.
-- In stream mode, three command buffers are queued initially and replenished for at least 80 ms. The pulse mode queues a single dispatch and observes the counter for 15 ms afterward. Each condition attempted 24 trials.
-- Time zero is the host timestamp immediately before the first Metal commit. Work start and completion come from Metal command-buffer GPU timestamps. An independent thread samples the read-only, undocumented IOReport `GPUPH` residency counter. The analysis reports the end of the first read with a positive residency increment as the first observation of a state. The timestamp describes when the counter reported it, and the read cadence and any counter publication delay limit the precision. [Apple Metal timing documentation](https://developer.apple.com/documentation/metal/mtlcommandbuffer/gpustarttime)
+## Metal timing
 
-## Results
+BetterDisplay 5.3.3 created an unmirrored 5120 × 2880 desktop at fixed 120 Hz. Core Graphics confirmed the pixel dimensions and mode. AppKit reported matching minimum and maximum refresh intervals of 8.33 ms, and the target intervals of its display link had an 8.333 ms median before the Metal trials. The 120 Hz mode was still present afterward.
 
-| Workload | GPU-idle / attempted | GPU start | First completion | Completed by 8.33 ms | P13 first reported | P13 reported by 8.33 ms |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| Stream, 131,072 threads | 24/24 | 1.03 (0.08–2.22) | 1.50 (0.52–2.76) | 24/24 | 16.71 (8.22–42.26) | 1/24 |
-| Stream, 524,288 threads | 24/24 | 1.07 (0.10–2.07) | 2.95 (1.81–5.18) | 24/24 | 16.50 (15.86–17.70) | 0/24 |
-| Stream, 131,072 threads, slower sampling | 24/24 | 1.16 (0.30–1.71) | 1.61 (0.86–2.71) | 24/24 | 16.99 (15.93–18.06) | 0/24 |
-| Single dispatch, 131,072 threads | 24/24 | 1.04 (0.07–1.69) | 1.44 (0.42–2.11) | 24/24 | — | 0/24 |
+The virtual screen was an extended desktop and the built-in screen stayed online. The Mac ran on AC power with a stock 95.005 W GPU ceiling. Metal timestamps measure from host submission to first GPU completion. The read-only IOReport `GPUPH` residency counter shows when performance states were first reported. The primary stream targeted one read every 350 µs. Each workload ran 24 trials after an idle gate.
 
-Times are median and observed range in milliseconds from commit. P13 timing is conditional on the state being observed. Counts use the GPU-idle trials as the denominator. The 60–75 ms portion of each stream is the warmed reference. P13 accounted for 100.0%, 100.0%, 100.0% of the residency ticks in the three warmed stream conditions, in table order. The primary stream’s median interval between reads was 0.351 ms.
+The earlier built-in-only run is a baseline. It used the same workload and also completed 96/96 first dispatches within 8.33 ms. The isolated dispatch took 1.44 ms median, and the slowest first dispatch was 5.18 ms. The two configurations were tested serially.
 
-![Performance-state residency during sustained and isolated Metal workloads](gpu-ramp.png)
+| Workload | Built-in first completion, median | Virtual 5K first completion, median | Virtual 5K first completion, range | Virtual 5K under 8.33 ms |
+| --- | ---: | ---: | ---: | ---: |
+| 131,072-thread stream | 1.50 ms | 1.58 ms | 0.86–3.59 ms | 24/24 |
+| 524,288-thread stream | 2.95 ms | 3.31 ms | 1.06–5.37 ms | 24/24 |
+| 131,072-thread stream, slower sampling | 1.61 ms | 2.47 ms | 1.02–3.40 ms | 24/24 |
+| Single 131,072-thread dispatch | 1.44 ms | 1.34 ms | 0.44–4.17 ms | 24/24 |
 
-The chart bins each observed read-to-read interval into 0.25 ms columns. Tick fractions are spread uniformly within an interval for visualization and averaged across the qualifying trials. Gray intervals lack sufficient sample coverage. The exact order of states within a read interval is unknown.
+![M5 Pro GPU ramp with the built-in screen alone and with the virtual screen connected](virtual-5k-ramp.png)
 
-**Early states in the 131,072-thread stream with 350 µs target sampling**
+## Website scrolling
 
-| State | Observed during the workload | Reported by 8.33 ms | First reported, median among observations |
-| --- | ---: | ---: | ---: |
-| P1 | 24/24 | 24/24 | 0.63 ms |
-| P2 | 13/24 | 12/24 | 0.98 ms |
-| P3 | 15/24 | 13/24 | 1.44 ms |
-| P4 | 20/24 | 8/24 | 8.71 ms |
-| P5 | 4/24 | 3/24 | 5.90 ms |
-| P7 | 22/24 | 2/24 | 13.21 ms |
-| P10 | 23/24 | 0/24 | 15.41 ms |
-| P13 | 24/24 | 1/24 | 16.71 ms |
+A separate WebKit test window filled the virtual screen at 5120 × 2880 CSS pixels with device pixel ratio 1. The harness used a fresh, nonpersistent web view per site, waited 2.5 seconds after navigation, then drove about 1,650 CSS pixels down and back over 4.8 seconds using `requestAnimationFrame`. It repeated the scroll three times per site. Each trace records callback timestamps, actual scroll offsets, viewport, image and video element counts, and a coarse check for active video.
 
-These per-state medians describe different subsets of trials. They do not imply a transition order.
+Two WebKit settings were tested. The default condition retains WebKit’s normal frame-rate preference. The display-rate condition explicitly disables and reads back the internal **Prefer Page Rendering Updates near 60fps** feature flag for each in-memory `WKWebView` before loading the site. WebKit was build 22625.2.8.11.9. This is a change to the test harness alone. [WebKit’s preference definition](https://github.com/WebKit/WebKit/blob/main/Source/WTF/Scripts/Preferences/UnifiedWebPreferences.yaml)
 
-## What this says about 120 Hz scrolling
+| Site | Content | Default callback rate, median | Display-rate callback rate, median | Display-rate callback interval, median p95 | Display-rate gaps over 12.5 ms, median |
+| --- | --- | ---: | ---: | ---: | ---: |
+| Wikipedia | Long text and inline images | 60.0 Hz | 80.2 Hz | 24 ms | 40.3% |
+| NASA Webb Image Galleries | Image gallery | 60.0 Hz | 120.0 Hz | 9 ms | 0.0% |
+| Apple Studio Display XDR | Product layout, images and video elements | 60.0 Hz | 120.0 Hz | 9 ms | 0.2% |
 
-For this workload, the M5 Pro had enough performance immediately after idle to finish a short dispatch inside a single refresh interval. The longest qualifying first completion was 5.18 ms. P13 was observed during the isolated workload in 0/24 trials. Reaching the sustained top state is a separate timing question from producing enough work for a frame.
+The web metric is the cadence of JavaScript callbacks during scripted scrolling. The 12.5 ms threshold is 1.5 nominal refresh intervals. It flags long callback gaps that can include browser and OS delays. Measuring displayed drops requires presentation data. WebKit’s callback timestamps were quantized to milliseconds. The harness also sampled display-wide framebuffer update times, which cannot attribute a given update to a page. Live pages, cache state and video playback varied. The content labels describe the pages qualitatively.
 
-This test uses a synthetic compute dispatch and the built-in display. It does not measure input handling, WindowServer compositing, the presentation deadline or external-display scanout. The OS, GPU driver, firmware and display pipeline can all affect real frame delivery. The results do not establish which layer caused the reported external-display stutter, or how another M5 variant behaves. A direct follow-up would trace actual presentation on an affected external display, with the same scroll workload under matched idle and GPU-warm conditions. [Original user measurements and keep-awake experiment](https://forums.macrumors.com/threads/studio-display-xdr-m5-pro-mbp-scrolling-stutter-at-120hz.2488232/) · [Apple on display deadlines and hitches](https://developer.apple.com/documentation/xcode/understanding-hitches-in-your-app)
+### Text-heavy follow-up and scroll onset
+
+With the display-rate preference enabled, [Project Gutenberg’s *Pride and Prejudice*](https://www.gutenberg.org/cache/epub/1342/pg1342-images.html) reached **120.0 Hz** median across three trials, with a 9 ms median p95 callback interval. [MDN’s JavaScript modules guide](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Modules) reached **61.6 Hz** median, with a 31 ms median p95 interval. In all nine display-rate trials across Project Gutenberg, NASA and Apple, the first twelve callback gaps of each scroll were 7–10 ms.
+
+The separate Wikipedia diagnostic interleaved three runs per condition. Median callback rates were **120.0 Hz idle**, **85.2 Hz while scrolling with only one midpoint position read** and **85.8 Hz with a position read on every callback**. The slowdown was associated with scrolling on this page and persisted when frequent readback was removed. These measurements do not identify the work responsible for the extra time.
+
+## Interpretation
+
+The synthetic dispatch results show that the M5 Pro can complete the tested work within the 120 Hz interval while a virtual 5K display is active. With the display-rate setting enabled, the text-only book, image gallery and product page reached 120 Hz JavaScript callbacks. Wikipedia and MDN had lower rates under the same display configuration. Locating the bottleneck would require tracing the browser and display pipeline on an affected physical setup. The virtual screen bypasses the physical display connection and scanout. Scripted scroll also differs from trackpad gestures and compositor-driven scrolling.
 
 ## Reproduce
 
-Compile with Xcode or the Apple command-line tools on a supported Apple-silicon Mac. The harness needs no administrator privileges. IOReport is private and the counter name or state labels may differ across chips and macOS versions.
+1. In BetterDisplay, create an unmirrored 16:9 virtual screen named **GPU Ramp Test 5K**. Enable a custom 5120 × 2880 resolution and enter 120 Hz as the only custom refresh rate. Select the 5120 × 2880 mode with scaling off. The built-in screen stays active. [BetterDisplay virtual screen guide](https://betterdisplay.pro/guide/interface-reference/settings/displays/virtual-screen/)
+2. Build and run the four Metal conditions with the virtual screen connected. Run Metal and website tests separately.
 
 ```sh
 xcrun clang -O2 -Wall -Wextra -Werror -fobjc-arc \
   -framework Foundation -framework Metal -lIOReport boost.m -o boost
-./boost 24 350 1000 131072 stream > stream-128k.csv
-./boost 24 350 1000 524288 stream > stream-512k.csv
-./boost 24 550 1000 131072 stream > stream-slower-sampler.csv
-./boost 24 350 1000 131072 pulse > pulse-128k.csv
-python3 analyze.py stream-128k.csv stream-512k.csv stream-slower-sampler.csv pulse-128k.csv
+./boost 24 350 1000 131072 stream | gzip -n > virtual-5k-stream-128k.csv.gz
+./boost 24 350 1000 524288 stream | gzip -n > virtual-5k-stream-512k.csv.gz
+./boost 24 550 1000 131072 stream | gzip -n > virtual-5k-stream-slower-sampler.csv.gz
+./boost 24 350 1000 131072 pulse | gzip -n > virtual-5k-pulse-128k.csv.gz
 ```
 
-Arguments are trials, target sample spacing in microseconds, minimum idle duration in milliseconds, GPU threads per dispatch, and mode. Close GPU-heavy workloads and record AC or battery, power mode, display connection and any existing cap. Preserve the per-trial output even when a trial misses the idle criterion. The analyzer uses Python 3.9+ and can read the four bundled gzip traces directly. With Matplotlib installed, regenerate the published figure using:
+3. Build and run the website probe. It verifies the display dimensions and refresh rate before measuring.
 
 ```sh
-python3 analyze.py stream-128k.csv.gz stream-512k.csv.gz pulse-128k.csv.gz --plot gpu-ramp.png
+xcrun clang -O2 -Wall -Wextra -Werror -fobjc-arc -c wk-refresh.m -o wk-refresh.o
+xcrun swiftc -O -swift-version 5 -import-objc-header wk-refresh.h web-scroll.swift wk-refresh.o -o web-scroll
+./web-scroll 'GPU Ramp Test 5K' --cadence-only
+./web-scroll 'GPU Ramp Test 5K' | gzip -n > virtual-5k-web-default.jsonl.gz
+./web-scroll 'GPU Ramp Test 5K' --display-rate | gzip -n > virtual-5k-web-display-rate.jsonl.gz
+./web-scroll 'GPU Ramp Test 5K' --display-rate --plain-text | gzip -n > virtual-5k-web-gutenberg.jsonl.gz
+./web-scroll 'GPU Ramp Test 5K' --display-rate --alternate | gzip -n > virtual-5k-web-mdn.jsonl.gz
+./web-scroll 'GPU Ramp Test 5K' --display-rate --diagnose | gzip -n > virtual-5k-web-wikipedia-diagnostic.jsonl.gz
+python3 virtual-5k-analysis.py > virtual-5k-summary.json
 ```
 
-The gzip files contain the original residency counters and host times relative to each trial’s commit. `summary.json` contains the complete per-state output. The test and analysis code are `boost.m` and `analyze.py`.
+To regenerate the plot, add `--plot virtual-5k-ramp.png` with Matplotlib installed. The original and follow-up traces must be in the working directory. The WebKit override uses private selectors that may change across system releases. The program stops if it cannot verify the setting.
+
+Run `python3 virtual-5k-figures.py` with Matplotlib installed to regenerate the three demo charts from `virtual-5k-summary.json`.
