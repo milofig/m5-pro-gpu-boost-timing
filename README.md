@@ -31,7 +31,7 @@ Times are median and observed range in milliseconds from commit. P13 timing is c
 
 ![Performance-state residency during sustained and isolated Metal workloads](gpu-ramp.png)
 
-The chart bins each observed read-to-read interval into 0.25 ms columns. Tick fractions are spread uniformly within an interval for visualization and averaged across the qualifying trials. The exact order of states within an interval is unknown.
+The chart bins each observed read-to-read interval into 0.25 ms columns. Tick fractions are spread uniformly within an interval for visualization and averaged across the qualifying trials. Gray intervals lack sufficient sample coverage. The exact order of states within a read interval is unknown.
 
 **Early states in the 131,072-thread stream with 350 µs target sampling**
 
@@ -68,6 +68,10 @@ xcrun clang -O2 -Wall -Wextra -Werror -fobjc-arc \
 python3 analyze.py stream-128k.csv stream-512k.csv stream-slower-sampler.csv pulse-128k.csv
 ```
 
-Arguments are trials, target sample spacing in microseconds, minimum idle duration in milliseconds, GPU threads per dispatch, and mode. Close GPU-heavy workloads and record AC or battery, power mode, display connection and any existing cap. Preserve the per-trial output even when a trial misses the idle criterion. The analyzer uses Python 3.9+ and can read the four bundled gzip traces directly. Add `--plot gpu-ramp.png` with Matplotlib installed to regenerate a chart.
+Arguments are trials, target sample spacing in microseconds, minimum idle duration in milliseconds, GPU threads per dispatch, and mode. Close GPU-heavy workloads and record AC or battery, power mode, display connection and any existing cap. Preserve the per-trial output even when a trial misses the idle criterion. The analyzer uses Python 3.9+ and can read the four bundled gzip traces directly. With Matplotlib installed, regenerate the published figure using:
+
+```sh
+python3 analyze.py stream-128k.csv.gz stream-512k.csv.gz pulse-128k.csv.gz --plot gpu-ramp.png
+```
 
 The gzip files contain the original residency counters and host times relative to each trial’s commit. `summary.json` contains the complete per-state output. The test and analysis code are `boost.m` and `analyze.py`.

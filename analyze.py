@@ -10,6 +10,12 @@ from dataclasses import dataclass
 
 FRAME_MS = 1000 / 120
 STATES = ["OFF"] + [f"P{i}" for i in range(1, 16)]
+LABELS = {
+    "stream-128k": "Stream, 131,072 threads",
+    "stream-512k": "Stream, 524,288 threads",
+    "stream-slower-sampler": "Stream, 131,072 threads, slower sampling",
+    "pulse-128k": "Single dispatch, 131,072 threads",
+}
 
 
 @dataclass
@@ -112,6 +118,9 @@ def figure(datasets, path):
                 weights += np.array([counts[state]/total for state in states])[:,None] * overlap
                 denominators += overlap
         occupancy = np.divide(weights, denominators, out=np.zeros_like(weights), where=denominators != 0)
+        insufficient = denominators < .80 * len(idle) * np.diff(bins)
+        occupancy = np.ma.array(occupancy, mask=np.broadcast_to(insufficient, occupancy.shape))
+        ax.set_facecolor("#ededed")
         image = ax.pcolormesh(bins, np.arange(len(states)+1)-.5, occupancy, cmap="Blues", vmin=0, vmax=1)
         ax.set_yticks(range(len(states)), states, fontsize=8)
         ax.set_title(f"{title}  ·  {len(idle)} GPU-idle trials", loc="left", fontsize=11, fontweight="bold")
@@ -137,7 +146,8 @@ def main():
     datasets = {path: list(read_trials(path)) for path in args.traces}
     print(json.dumps({path: summary(trials) for path, trials in datasets.items()}, indent=2))
     if args.plot:
-        figure([(path.rsplit("/",1)[-1].split(".csv")[0], trials) for path, trials in datasets.items()],args.plot)
+        named = [(path.rsplit("/",1)[-1].split(".csv")[0], trials) for path, trials in datasets.items()]
+        figure([(LABELS.get(name, name), trials) for name, trials in named], args.plot)
 
 
 if __name__ == "__main__":
