@@ -1,0 +1,642 @@
+{
+  "wiki-ab.jsonl": {
+    "baseline": {
+      "trials": 3,
+      "median": {
+        "hz": 80.58,
+        "p95_ms": 24
+      },
+      "runs": [
+        {
+          "hz": 80.8,
+          "p95_ms": 25
+        },
+        {
+          "hz": 80.58,
+          "p95_ms": 24
+        },
+        {
+          "hz": 80.52,
+          "p95_ms": 24
+        }
+      ]
+    },
+    "nonsticky": {
+      "trials": 3,
+      "median": {
+        "hz": 115.15,
+        "p95_ms": 13
+      },
+      "runs": [
+        {
+          "hz": 115.15,
+          "p95_ms": 13
+        },
+        {
+          "hz": 115.68,
+          "p95_ms": 13
+        },
+        {
+          "hz": 114.34,
+          "p95_ms": 15
+        }
+      ]
+    },
+    "images-hidden": {
+      "trials": 3,
+      "median": {
+        "hz": 81.11,
+        "p95_ms": 24
+      },
+      "runs": [
+        {
+          "hz": 83.53,
+          "p95_ms": 25
+        },
+        {
+          "hz": 80.91,
+          "p95_ms": 24
+        },
+        {
+          "hz": 81.11,
+          "p95_ms": 24
+        }
+      ]
+    },
+    "article-hidden": {
+      "trials": 3,
+      "median": {
+        "hz": 121.91,
+        "p95_ms": 14
+      },
+      "runs": [
+        {
+          "hz": 122.24,
+          "p95_ms": 14
+        },
+        {
+          "hz": 121.91,
+          "p95_ms": 15
+        },
+        {
+          "hz": 121.32,
+          "p95_ms": 14
+        }
+      ]
+    },
+    "sidebars-hidden": {
+      "trials": 3,
+      "median": {
+        "hz": 80.89,
+        "p95_ms": 24
+      },
+      "runs": [
+        {
+          "hz": 81.58,
+          "p95_ms": 23
+        },
+        {
+          "hz": 80.89,
+          "p95_ms": 24
+        },
+        {
+          "hz": 80.41,
+          "p95_ms": 24
+        }
+      ]
+    },
+    "idle": {
+      "trials": 3,
+      "median": {
+        "hz": 119.99,
+        "p95_ms": 9
+      },
+      "runs": [
+        {
+          "hz": 119.99,
+          "p95_ms": 9
+        },
+        {
+          "hz": 120.0,
+          "p95_ms": 10
+        },
+        {
+          "hz": 119.99,
+          "p95_ms": 9
+        }
+      ]
+    }
+  },
+  "wiki-pins.jsonl": {
+    "baseline": {
+      "trials": 3,
+      "median": {
+        "hz": 77.23,
+        "p95_ms": 27
+      },
+      "runs": [
+        {
+          "hz": 77.23,
+          "p95_ms": 27
+        },
+        {
+          "hz": 73.17,
+          "p95_ms": 28
+        },
+        {
+          "hz": 81.19,
+          "p95_ms": 24
+        }
+      ]
+    },
+    "pinned-only": {
+      "trials": 3,
+      "median": {
+        "hz": 106.33,
+        "p95_ms": 13
+      },
+      "runs": [
+        {
+          "hz": 103.64,
+          "p95_ms": 19
+        },
+        {
+          "hz": 107.99,
+          "p95_ms": 13
+        },
+        {
+          "hz": 106.33,
+          "p95_ms": 13
+        }
+      ]
+    },
+    "dock-only": {
+      "trials": 3,
+      "median": {
+        "hz": 80.8,
+        "p95_ms": 24
+      },
+      "runs": [
+        {
+          "hz": 80.88,
+          "p95_ms": 24
+        },
+        {
+          "hz": 71.74,
+          "p95_ms": 28
+        },
+        {
+          "hz": 80.8,
+          "p95_ms": 24
+        }
+      ]
+    },
+    "first-pin": {
+      "trials": 3,
+      "median": {
+        "hz": 81.11,
+        "p95_ms": 23
+      },
+      "runs": [
+        {
+          "hz": 81.11,
+          "p95_ms": 23
+        },
+        {
+          "hz": 80.98,
+          "p95_ms": 23
+        },
+        {
+          "hz": 81.5,
+          "p95_ms": 23
+        }
+      ]
+    },
+    "second-pin": {
+      "trials": 3,
+      "median": {
+        "hz": 103.98,
+        "p95_ms": 12
+      },
+      "runs": [
+        {
+          "hz": 103.98,
+          "p95_ms": 13
+        },
+        {
+          "hz": 109.89,
+          "p95_ms": 12
+        },
+        {
+          "hz": 98.73,
+          "p95_ms": 12
+        }
+      ]
+    },
+    "pinned-composited": {
+      "trials": 3,
+      "median": {
+        "hz": 74.2,
+        "p95_ms": 27
+      },
+      "runs": [
+        {
+          "hz": 73.5,
+          "p95_ms": 28
+        },
+        {
+          "hz": 74.2,
+          "p95_ms": 27
+        },
+        {
+          "hz": 80.52,
+          "p95_ms": 24
+        }
+      ]
+    }
+  },
+  "wiki-warm.jsonl": {
+    "normal": {
+      "trials": 4,
+      "median": {
+        "hz": 81.11,
+        "p95_ms": 23.0,
+        "P13_percent": 0.0,
+        "OFF_percent": 19.2
+      },
+      "runs": [
+        {
+          "hz": 80.9,
+          "p95_ms": 23,
+          "P13_percent": 0.0,
+          "OFF_percent": 18.72
+        },
+        {
+          "hz": 81.47,
+          "p95_ms": 23,
+          "P13_percent": 0.0,
+          "OFF_percent": 18.86
+        },
+        {
+          "hz": 81.1,
+          "p95_ms": 23,
+          "P13_percent": 0.0,
+          "OFF_percent": 21.3
+        },
+        {
+          "hz": 81.12,
+          "p95_ms": 23,
+          "P13_percent": 0.0,
+          "OFF_percent": 19.54
+        }
+      ]
+    },
+    "warm": {
+      "trials": 4,
+      "median": {
+        "hz": 81.18,
+        "p95_ms": 23.0,
+        "P13_percent": 97.475,
+        "OFF_percent": 0.0
+      },
+      "runs": [
+        {
+          "hz": 81.36,
+          "p95_ms": 23,
+          "P13_percent": 97.87,
+          "OFF_percent": 0.0
+        },
+        {
+          "hz": 80.98,
+          "p95_ms": 23,
+          "P13_percent": 97.64,
+          "OFF_percent": 0.0
+        },
+        {
+          "hz": 82.01,
+          "p95_ms": 23,
+          "P13_percent": 95.92,
+          "OFF_percent": 0.0
+        },
+        {
+          "hz": 81.0,
+          "p95_ms": 24,
+          "P13_percent": 97.31,
+          "OFF_percent": 0.0
+        }
+      ]
+    }
+  },
+  "wiki-nojs.jsonl": {
+    "normal": {
+      "trials": 4,
+      "median": {
+        "hz": 77.27,
+        "p95_ms": 27.0,
+        "P13_percent": 0.0,
+        "OFF_percent": 20.215
+      },
+      "runs": [
+        {
+          "hz": 77.13,
+          "p95_ms": 27,
+          "P13_percent": 0.0,
+          "OFF_percent": 20.33
+        },
+        {
+          "hz": 75.16,
+          "p95_ms": 27,
+          "P13_percent": 0.0,
+          "OFF_percent": 20.57
+        },
+        {
+          "hz": 77.41,
+          "p95_ms": 27,
+          "P13_percent": 0.0,
+          "OFF_percent": 20.1
+        },
+        {
+          "hz": 78.26,
+          "p95_ms": 27,
+          "P13_percent": 0.0,
+          "OFF_percent": 19.21
+        }
+      ]
+    },
+    "warm": {
+      "trials": 4,
+      "median": {
+        "hz": 77.815,
+        "p95_ms": 26.5,
+        "P13_percent": 93.41999999999999,
+        "OFF_percent": 0.0
+      },
+      "runs": [
+        {
+          "hz": 78.34,
+          "p95_ms": 27,
+          "P13_percent": 0.0,
+          "OFF_percent": 0.0
+        },
+        {
+          "hz": 78.22,
+          "p95_ms": 26,
+          "P13_percent": 95.74,
+          "OFF_percent": 0.0
+        },
+        {
+          "hz": 77.41,
+          "p95_ms": 26,
+          "P13_percent": 95.97,
+          "OFF_percent": 0.0
+        },
+        {
+          "hz": 76.32,
+          "p95_ms": 27,
+          "P13_percent": 91.1,
+          "OFF_percent": 0.0
+        }
+      ]
+    }
+  },
+  "wiki-physical.jsonl": {
+    "normal": {
+      "trials": 3,
+      "median": {
+        "hz": 86.52,
+        "p95_ms": 16,
+        "P13_percent": 0.0,
+        "OFF_percent": 14.02
+      },
+      "runs": [
+        {
+          "hz": 86.2,
+          "p95_ms": 16,
+          "P13_percent": 0.0,
+          "OFF_percent": 14.11
+        },
+        {
+          "hz": 87.89,
+          "p95_ms": 16,
+          "P13_percent": 0.0,
+          "OFF_percent": 13.25
+        },
+        {
+          "hz": 86.52,
+          "p95_ms": 16,
+          "P13_percent": 0.0,
+          "OFF_percent": 14.02
+        }
+      ]
+    },
+    "warm": {
+      "trials": 3,
+      "median": {
+        "hz": 91.03,
+        "p95_ms": 16,
+        "P13_percent": 96.9,
+        "OFF_percent": 0.0
+      },
+      "runs": [
+        {
+          "hz": 89.69,
+          "p95_ms": 16,
+          "P13_percent": 98.31,
+          "OFF_percent": 0.0
+        },
+        {
+          "hz": 91.03,
+          "p95_ms": 16,
+          "P13_percent": 96.9,
+          "OFF_percent": 0.0
+        },
+        {
+          "hz": 91.24,
+          "p95_ms": 16,
+          "P13_percent": 95.37,
+          "OFF_percent": 0.0
+        }
+      ]
+    },
+    "unpinned": {
+      "trials": 3,
+      "median": {
+        "hz": 118.95,
+        "p95_ms": 9,
+        "P13_percent": 0.0,
+        "OFF_percent": 13.76
+      },
+      "runs": [
+        {
+          "hz": 119.17,
+          "p95_ms": 9,
+          "P13_percent": 0.0,
+          "OFF_percent": 13.37
+        },
+        {
+          "hz": 118.9,
+          "p95_ms": 9,
+          "P13_percent": 0.0,
+          "OFF_percent": 13.76
+        },
+        {
+          "hz": 118.95,
+          "p95_ms": 9,
+          "P13_percent": 0.0,
+          "OFF_percent": 14.81
+        }
+      ]
+    }
+  },
+  "text-physical.jsonl": {
+    "normal": {
+      "trials": 3,
+      "median": {
+        "hz": 120.0,
+        "p95_ms": 9,
+        "P13_percent": 0.0,
+        "OFF_percent": 44.82
+      },
+      "runs": [
+        {
+          "hz": 120.0,
+          "p95_ms": 9,
+          "P13_percent": 0.0,
+          "OFF_percent": 44.2
+        },
+        {
+          "hz": 119.99,
+          "p95_ms": 9,
+          "P13_percent": 0.0,
+          "OFF_percent": 47.19
+        },
+        {
+          "hz": 120.05,
+          "p95_ms": 9,
+          "P13_percent": 0.0,
+          "OFF_percent": 44.82
+        }
+      ]
+    }
+  },
+  "wiki-scaled-physical.jsonl": {
+    "normal": {
+      "trials": 3,
+      "median": {
+        "hz": 119.74,
+        "p95_ms": 16,
+        "P13_percent": 0.0,
+        "OFF_percent": 7.62
+      },
+      "runs": [
+        {
+          "hz": 119.76,
+          "p95_ms": 16,
+          "P13_percent": 0.0,
+          "OFF_percent": 7.5
+        },
+        {
+          "hz": 119.74,
+          "p95_ms": 16,
+          "P13_percent": 0.0,
+          "OFF_percent": 8.12
+        },
+        {
+          "hz": 119.32,
+          "p95_ms": 16,
+          "P13_percent": 0.0,
+          "OFF_percent": 7.62
+        }
+      ]
+    },
+    "warm": {
+      "trials": 3,
+      "median": {
+        "hz": 119.76,
+        "p95_ms": 16,
+        "P13_percent": 98.08,
+        "OFF_percent": 0.0
+      },
+      "runs": [
+        {
+          "hz": 120.02,
+          "p95_ms": 16,
+          "P13_percent": 98.08,
+          "OFF_percent": 0.0
+        },
+        {
+          "hz": 119.76,
+          "p95_ms": 16,
+          "P13_percent": 98.3,
+          "OFF_percent": 0.0
+        },
+        {
+          "hz": 119.49,
+          "p95_ms": 16,
+          "P13_percent": 0.0,
+          "OFF_percent": 0.0
+        }
+      ]
+    },
+    "unpinned": {
+      "trials": 3,
+      "median": {
+        "hz": 119.93,
+        "p95_ms": 11,
+        "P13_percent": 0.0,
+        "OFF_percent": 14.22
+      },
+      "runs": [
+        {
+          "hz": 119.94,
+          "p95_ms": 11,
+          "P13_percent": 0.0,
+          "OFF_percent": 14.22
+        },
+        {
+          "hz": 119.93,
+          "p95_ms": 11,
+          "P13_percent": 0.0,
+          "OFF_percent": 17.93
+        },
+        {
+          "hz": 119.89,
+          "p95_ms": 11,
+          "P13_percent": 0.0,
+          "OFF_percent": 13.96
+        }
+      ]
+    }
+  },
+  "text-scaled-physical.jsonl": {
+    "normal": {
+      "trials": 3,
+      "median": {
+        "hz": 119.99,
+        "p95_ms": 9,
+        "P13_percent": 0.0,
+        "OFF_percent": 44.82
+      },
+      "runs": [
+        {
+          "hz": 120.02,
+          "p95_ms": 9,
+          "P13_percent": 0.0,
+          "OFF_percent": 44.82
+        },
+        {
+          "hz": 119.99,
+          "p95_ms": 9,
+          "P13_percent": 0.0,
+          "OFF_percent": 43.51
+        },
+        {
+          "hz": 119.99,
+          "p95_ms": 9,
+          "P13_percent": 0.0,
+          "OFF_percent": 47.66
+        }
+      ]
+    }
+  }
+}

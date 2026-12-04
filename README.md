@@ -52,6 +52,47 @@ With the display-rate preference enabled, [Project Gutenberg’s *Pride and Prej
 
 The separate Wikipedia diagnostic interleaved three runs per condition. Median callback rates were **120.0 Hz idle**, **85.2 Hz while scrolling with only one midpoint position read** and **85.8 Hz with a position read on every callback**. The slowdown was associated with scrolling on this page and persisted when frequent readback was removed. These measurements do not identify the work responsible for the extra time.
 
+## Why did Wikipedia scroll more slowly?
+
+I repeated the Apple Inc. article test at the same fixed 5K/120 Hz mode and changed one part of the page at a time in the test view. The three-second runs reused a loaded page and rotated the order of the conditions. These numbers are medians of three runs per condition.
+
+| Page condition | Callbacks/s | p95 callback gap |
+| --- | ---: | ---: |
+| Normal scrolling | 80.6 | 24 ms |
+| Sticky and fixed elements switched to relative positioning | 115.2 | 13 ms |
+| Images and other media hidden | 81.1 | 24 ms |
+| Sidebar contents hidden with positioning preserved | 80.9 | 24 ms |
+| Article hidden with layout preserved | 121.9 | 14 ms |
+| Idle page | 120.0 | 9 ms |
+
+The follow-up isolated Vector’s two sticky pinned containers. Switching off both raised the callback rate from **77.2 to 106.3** in that run series. Changing only the right-hand container reached **104.0**, versus **81.1** for the left. Changing the small fixed bottom dock reached **80.8**. The sticky layout, especially the right-hand container, contributed to the slowdown in this WebKit test. Pinpointing the cost within layout, painting or compositing would require a browser trace. [Wikimedia’s Vector layout source](https://github.com/wikimedia/mediawiki-skins-Vector/blob/master/resources/skins.vector.styles/layouts/screen.less)
+
+![Wikipedia scroll timing with a warm GPU and with changed page positioning](wikipedia-scroll-controls.png)
+
+### Was the GPU boosting too slowly?
+
+I alternated four normal runs with four warm-GPU runs on the unchanged article. The warm arm started a Metal keep-alive 750 ms before the scripted scroll and kept it running during the 3.8-second measurement. The GPUPH counter provided aggregate GPU performance-state residency over that window.
+
+| GPU condition | Callbacks/s | p95 callback gap | P13 residency |
+| --- | ---: | ---: | ---: |
+| Normal | 81.1 | 23 ms | 0.0% |
+| Kept warm | 81.2 | 23 ms | 97.5% |
+
+Near-continuous P13 residency left the slowdown essentially unchanged. Blocking page-supplied JavaScript also left the normal-GPU result at **77.3 callbacks/s** in a separate series. The keep-alive adds GPU work and the counter reports residency across the run. Together with the positioning controls, the results make slow boosting an unlikely explanation for this Wikipedia reproduction. The reported Studio Display XDR stutter may involve a different path and would need tracing on an affected unit.
+
+### Physical display cross-check
+
+I then ran WebKit directly on an Alienware AW3926QW at fixed 120 Hz, with the virtual screen disconnected. The monitor received a 3840 × 2160 signal in both modes. At the 5K setting Core Graphics reported a 5120 × 2880 backing surface scaled to that 4K output. The two modes also had different logical viewport sizes. These are medians of three runs per condition.
+
+| Rendering mode | Wikipedia normal | GPU warm | Sticky pins off | Gutenberg | Wikipedia normal p95 |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 4K backing | 86.5 | 91.0 | 119.0 | 120.0 | 16 ms |
+| Scaled 5K backing | 119.7 | 119.8 | 119.9 | 120.0 | 16 ms |
+
+Rates are animation callbacks per second. A near-120 average can still include uneven callback intervals. The 4K-backing warm arm showed a small increase in average cadence. Unpinning had the larger effect and reduced the typical long gaps. The two physical configurations were run serially.
+
+[Wikipedia diagnostic source and raw traces](wikipedia-diagnostic.zip) · [Per-condition measurements](wikipedia-diagnostic-summary.json)
+
 ## Interpretation
 
 The synthetic dispatch results show that the M5 Pro can complete the tested work within the 120 Hz interval while a virtual 5K display is active. With the display-rate setting enabled, the text-only book, image gallery and product page reached 120 Hz JavaScript callbacks. Wikipedia and MDN had lower rates under the same display configuration. Locating the bottleneck would require tracing the browser and display pipeline on an affected physical setup. The virtual screen bypasses the physical display connection and scanout. Scripted scroll also differs from trackpad gestures and compositor-driven scrolling.
